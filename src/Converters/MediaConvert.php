@@ -2,6 +2,7 @@
 
 namespace Meema\MediaConverter\Converters;
 
+use Aws\Credentials\CredentialProvider;
 use Aws\Credentials\Credentials;
 use Aws\MediaConvert\MediaConvertClient;
 use Aws\Result;
@@ -31,10 +32,14 @@ class MediaConvert implements Converter
 
         $this->jobSettings = (new $config['job_settings'])::get();
 
+        $key = $config['credentials']['key'] ?? null;
+        $secret = $config['credentials']['secret'] ?? null;
+        $credentials = ($key && $secret) ? new Credentials($key, $secret) : CredentialProvider::defaultProvider();
+
         $this->client = new MediaConvertClient([
             'version' => $config['version'],
             'region' => $config['region'],
-            'credentials' => new Credentials($config['credentials']['key'], $config['credentials']['secret']),
+            'credentials' => $credentials,
             'endpoint' => $config['url'],
         ]);
     }
